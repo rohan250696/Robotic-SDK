@@ -5,6 +5,9 @@ pragma solidity ^0.8.19;
  * RobotMarketplace - A smart contract for trading robot services and data
  * Enables decentralized marketplace for robotic services
  */
+
+ // agung -> 0xeE685065447d65F4cC43F62Cd521849fbb90A922
+ 
 contract RobotMarketplace {
     enum ServiceType {
         MOVEMENT,

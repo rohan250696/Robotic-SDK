@@ -202,6 +202,9 @@ export class SimulatorRobot extends RobotInterface {
       case 'simulate_obstacle':
         return await this.simulateObstacle(action.parameters.distance || 2.0, action.parameters.angle || 0);
       
+      case 'log_sensor_data':
+        return await this.logSensorData(action.parameters);
+      
       default:
         throw new RobotError(
           `Unsupported action type: ${action.type}`,
@@ -505,5 +508,21 @@ export class SimulatorRobot extends RobotInterface {
     eventTypes.forEach(eventType => {
       this.eventCallbacks.delete(eventType);
     });
+  }
+
+  /**
+   * Log sensor data collection
+   */
+  private async logSensorData(parameters: any): Promise<any> {
+    // Simulate sensor data logging
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
+    return {
+      sensorType: parameters.sensorType,
+      dataPoints: parameters.dataPoints || 0,
+      sampleData: parameters.sampleData || null,
+      logged: true,
+      timestamp: Date.now()
+    };
   }
 }

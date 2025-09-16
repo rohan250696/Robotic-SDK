@@ -189,6 +189,26 @@ export class ViemNetworkManager {
   /**
    * Get wallet client for current or specified network
    */
+  public getPublicClient(networkKey?: string): PublicClient {
+    const key = networkKey || this.currentNetwork;
+    if (!key) {
+      throw new BlockchainError(
+        'No network selected and no network specified',
+        'NO_NETWORK_SELECTED'
+      );
+    }
+
+    const client = this.clients.get(key);
+    if (!client) {
+      throw new BlockchainError(
+        `No public client found for network: ${key}`,
+        'CLIENT_NOT_FOUND'
+      );
+    }
+
+    return client;
+  }
+
   public getWalletClient(networkKey?: string): WalletClient {
     const key = networkKey || this.currentNetwork;
     if (!key) {

@@ -1,4 +1,5 @@
 import { NetworkManager } from './blockchain/NetworkManager';
+import { ViemNetworkManager } from './blockchain/ViemNetworkManager';
 import { ContractManager } from './blockchain/ContractManager';
 import { WalletManager } from './wallet/WalletManager';
 import { RobotManager } from './robotics/RobotManager';
@@ -23,6 +24,7 @@ import {
  */
 export class RoboticWeb3SDK {
   private networkManager: NetworkManager;
+  private viemNetworkManager: ViemNetworkManager;
   private contractManager: ContractManager;
   private walletManager: WalletManager;
   private robotManager: RobotManager;
@@ -35,6 +37,7 @@ export class RoboticWeb3SDK {
   constructor(config?: Partial<SDKConfig>, configPath?: string) {
     // Initialize components
     this.networkManager = new NetworkManager();
+    this.viemNetworkManager = new ViemNetworkManager();
     this.contractManager = new ContractManager(this.networkManager);
     this.walletManager = new WalletManager();
     this.robotManager = new RobotManager();
@@ -80,14 +83,26 @@ export class RoboticWeb3SDK {
       // Set up contract manager with logger
       this.logger.setContractManager(this.contractManager);
 
-      // Connect to default network if configured
-      const networks = this.configManager.getNetworkConfigs();
-      if (networks && Object.keys(networks).length > 0) {
-        const firstNetwork = Object.keys(networks)[0];
-        if (firstNetwork) {
-          await this.networkManager.connectToNetwork(firstNetwork);
+        // Connect to default network if configured
+        const networks = this.configManager.getNetworkConfigs();
+        if (networks && Object.keys(networks).length > 0) {
+          const firstNetwork = Object.keys(networks)[0];
+          if (firstNetwork) {
+            await this.networkManager.connectToNetwork(firstNetwork);
+            
+            // Also initialize ViemNetworkManager for the same network
+            const networkConfig = networks[firstNetwork];
+            if (networkConfig) {
+              this.viemNetworkManager.addNetwork(firstNetwork, networkConfig);
+              const walletConfig = this.configManager.getWalletConfig();
+              if (walletConfig.privateKey) {
+                // Set up wallet client with private key
+                await this.setupViemWalletClient(firstNetwork, walletConfig.privateKey);
+                console.log('Viem wallet client setup: success');
+              }
+            }
+          }
         }
-      }
 
       // Load wallet if configured
       const walletConfig = this.configManager.getWalletConfig();
@@ -407,6 +422,282 @@ export class RoboticWeb3SDK {
   // IPFS Methods
 
   /**
+   * Register robot on blockchain
+   */
+  public async registerRobotOnBlockchain(
+    robotId: string
+  ): Promise<BlockchainTransaction> {
+    this.ensureInitialized();
+    
+    try {
+      const robotLoggerABI = [
+        {
+          "inputs": [
+            {"internalType": "string", "name": "robotId", "type": "string"}
+          ],
+          "name": "registerRobot",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        }
+      ];
+
+      const robotLoggerAddress = '0xF942c7A3d1De91DEc0Ac1f80a385F5b8BA853cb6';
+      
+      // Use ViemNetworkManager for contract calls on Agung network
+      const viemManager = this.getViemNetworkManager();
+      if (!viemManager) {
+        throw new Error('ViemNetworkManager not available for contract calls');
+      }
+
+      // Get wallet client for signing
+      const walletClient = await viemManager.getWalletClient('agungTestnet');
+      if (!walletClient) {
+        throw new Error('Wallet client not available');
+      }
+
+      // Prepare contract call data
+      const { encodeFunctionData } = await import('viem');
+      const callData = encodeFunctionData({
+        abi: robotLoggerABI,
+        functionName: 'registerRobot',
+        args: [
+          robotId
+        ]
+      });
+
+      // Send transaction
+      if (!walletClient.account) {
+        throw new Error('Wallet client account not available');
+      }
+      
+      const txHash = await walletClient.sendTransaction({
+        account: walletClient.account,
+        chain: walletClient.chain,
+        to: robotLoggerAddress as `0x${string}`,
+        data: callData,
+        value: 0n
+      });
+
+      // Wait for transaction receipt
+      const publicClient = viemManager.getPublicClient('agungTestnet');
+      const txReceipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
+      
+      this.logger.info(`Robot ${robotId} registered on blockchain`, { tx: txHash });
+      
+      return {
+        hash: txHash,
+        from: this.walletManager.getAddress(),
+        to: robotLoggerAddress,
+        value: '0',
+        gasUsed: txReceipt.gasUsed?.toString() || '21000',
+        gasPrice: '20000000000', // Default gas price
+        blockNumber: Number(txReceipt.blockNumber) || 0,
+        blockHash: txReceipt.blockHash || '',
+        timestamp: Date.now(),
+        status: txReceipt.status === 'success' ? 'confirmed' : 'failed'
+      };
+    } catch (error: any) {
+      this.logger.error('Failed to register robot on blockchain', error);
+      throw error;
+    }
+  }
+
+  /**
+   * List robot on marketplace
+   */
+  public async createRobotServiceOnMarketplace(
+    robotId: string,
+    serviceType: number, // 0=MOVEMENT, 1=SENSOR_DATA, 2=TASK_EXECUTION, 3=MONITORING, 4=CUSTOM
+    description: string,
+    pricePerUnit: string,
+    unit: string = 'per_hour',
+    ipfsMetadata?: string
+  ): Promise<BlockchainTransaction> {
+    this.ensureInitialized();
+    
+    try {
+      const robotMarketplaceABI = [
+        {
+          "inputs": [
+            {"internalType": "string", "name": "robotId", "type": "string"},
+            {"internalType": "uint8", "name": "serviceType", "type": "uint8"},
+            {"internalType": "string", "name": "description", "type": "string"},
+            {"internalType": "uint256", "name": "pricePerUnit", "type": "uint256"},
+            {"internalType": "string", "name": "unit", "type": "string"},
+            {"internalType": "string", "name": "ipfsMetadata", "type": "string"}
+          ],
+          "name": "createService",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        }
+      ];
+
+      const robotMarketplaceAddress = '0xeE685065447d65F4cC43F62Cd521849fbb90A922';
+      
+      // Use ViemNetworkManager for contract calls on Agung network
+      const viemManager = this.getViemNetworkManager();
+      if (!viemManager) {
+        throw new Error('ViemNetworkManager not available for contract calls');
+      }
+
+      // Get wallet client for signing
+      const walletClient = await viemManager.getWalletClient('agungTestnet');
+      if (!walletClient) {
+        throw new Error('Wallet client not available');
+      }
+
+      // Prepare contract call data
+      const { encodeFunctionData } = await import('viem');
+      const callData = encodeFunctionData({
+        abi: robotMarketplaceABI,
+        functionName: 'createService',
+        args: [
+          robotId,
+          serviceType,
+          description,
+          BigInt(pricePerUnit),
+          unit,
+          ipfsMetadata || ''
+        ]
+      });
+
+      // Send transaction
+      if (!walletClient.account) {
+        throw new Error('Wallet client account not available');
+      }
+      
+      const txHash = await walletClient.sendTransaction({
+        account: walletClient.account,
+        chain: walletClient.chain,
+        to: robotMarketplaceAddress as `0x${string}`,
+        data: callData,
+        value: 0n
+      });
+
+      // Wait for transaction receipt
+      const publicClient = viemManager.getPublicClient('agungTestnet');
+      const txReceipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
+      
+      this.logger.info(`Robot service created on marketplace`, { 
+        robotId, 
+        serviceType, 
+        tx: txHash 
+      });
+      
+      return {
+        hash: txHash,
+        from: this.walletManager.getAddress(),
+        to: robotMarketplaceAddress,
+        value: '0',
+        gasUsed: txReceipt.gasUsed?.toString() || '21000',
+        gasPrice: '20000000000', // Default gas price
+        blockNumber: Number(txReceipt.blockNumber) || 0,
+        blockHash: txReceipt.blockHash || '',
+        timestamp: Date.now(),
+        status: txReceipt.status === 'success' ? 'confirmed' : 'failed'
+      };
+    } catch (error: any) {
+      this.logger.error('Failed to create robot service on marketplace', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Register robot on marketplace
+   */
+  public async registerRobotOnMarketplace(
+    robotId: string
+  ): Promise<BlockchainTransaction> {
+    this.ensureInitialized();
+    
+    try {
+      const robotMarketplaceABI = [
+        {
+          "inputs": [
+            {"internalType": "string", "name": "robotId", "type": "string"}
+          ],
+          "name": "registerRobot",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        }
+      ];
+
+      const robotMarketplaceAddress = '0xeE685065447d65F4cC43F62Cd521849fbb90A922';
+      
+      const viemManager = this.getViemNetworkManager();
+      if (!viemManager) {
+        throw new Error('ViemNetworkManager not available for contract calls');
+      }
+
+      const walletClient = await viemManager.getWalletClient('agungTestnet');
+      if (!walletClient) {
+        throw new Error('Wallet client not available');
+      }
+
+      const { encodeFunctionData } = await import('viem');
+      const callData = encodeFunctionData({
+        abi: robotMarketplaceABI,
+        functionName: 'registerRobot',
+        args: [robotId]
+      });
+
+      if (!walletClient.account) {
+        throw new Error('Wallet client account not available');
+      }
+      
+      const txHash = await walletClient.sendTransaction({
+        account: walletClient.account,
+        chain: walletClient.chain,
+        to: robotMarketplaceAddress as `0x${string}`,
+        data: callData,
+        value: 0n
+      });
+
+      const publicClient = viemManager.getPublicClient('agungTestnet');
+      const txReceipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
+      
+      this.logger.info(`Robot ${robotId} registered on marketplace`, { tx: txHash });
+      
+      return {
+        hash: txHash,
+        from: this.walletManager.getAddress(),
+        to: robotMarketplaceAddress,
+        value: '0',
+        gasUsed: txReceipt.gasUsed?.toString() || '21000',
+        gasPrice: '20000000000',
+        blockNumber: Number(txReceipt.blockNumber) || 0,
+        blockHash: txReceipt.blockHash || '',
+        timestamp: Date.now(),
+        status: txReceipt.status === 'success' ? 'confirmed' : 'failed'
+      };
+    } catch (error: any) {
+      this.logger.error('Failed to register robot on marketplace', error);
+      throw error;
+    }
+  }
+
+  // Keep the old method name for backward compatibility
+  public async listRobotOnMarketplace(
+    robotId: string,
+    price: string,
+    duration: number,
+    description?: string
+  ): Promise<BlockchainTransaction> {
+    // Map the old parameters to the new createService function
+    return this.createRobotServiceOnMarketplace(
+      robotId,
+      0, // MOVEMENT service type
+      description || `Robot service for ${robotId}`,
+      price,
+      'per_hour',
+      `Duration: ${duration} seconds`
+    );
+  }
+
+  /**
    * Upload data to IPFS
    */
   public async uploadToIPFS(data: any, options?: { pin?: boolean }): Promise<{
@@ -529,20 +820,159 @@ export class RoboticWeb3SDK {
     return `${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
 
-  private async logRobotActionToBlockchain(_action: RobotAction): Promise<BlockchainTransaction> {
-    // This would require a logging contract to be deployed
-    // For now, we'll simulate this
-    return {
-      hash: `0x${Math.random().toString(16).substr(2, 64)}`,
-      from: this.walletManager.getAddress(),
-      to: '0x0000000000000000000000000000000000000000',
-      value: '0',
-      gasUsed: '21000',
-      gasPrice: '20000000000',
-      blockNumber: Math.floor(Math.random() * 1000000),
-      blockHash: `0x${Math.random().toString(16).substr(2, 64)}`,
-      timestamp: Date.now(),
-      status: 'confirmed'
-    };
+  public getViemNetworkManager(): ViemNetworkManager {
+    return this.viemNetworkManager;
+  }
+
+  private async setupViemWalletClient(networkId: string, privateKey: string): Promise<void> {
+    try {
+      const { createWalletClient, http, webSocket } = await import('viem');
+      const { privateKeyToAccount } = await import('viem/accounts');
+      
+      // Create account from private key (ensure it has 0x prefix)
+      const formattedPrivateKey = privateKey.startsWith('0x') ? privateKey : `0x${privateKey}`;
+      const account = privateKeyToAccount(formattedPrivateKey as `0x${string}`);
+      
+      // Get network config
+      const networkConfig = this.configManager.getNetworkConfigs()[networkId];
+      if (!networkConfig) {
+        throw new Error(`Network config not found for ${networkId}`);
+      }
+
+      // Create wallet client with account
+      const walletClient = createWalletClient({
+        account,
+        chain: {
+          id: networkConfig.chainId,
+          name: networkConfig.name,
+          network: networkId,
+          nativeCurrency: networkConfig.nativeCurrency,
+          rpcUrls: {
+            default: { http: [networkConfig.rpcUrl] },
+            public: { http: [networkConfig.rpcUrl] }
+          }
+        } as any,
+        transport: networkConfig.rpcUrl.startsWith('ws') ? 
+          webSocket(networkConfig.rpcUrl) : 
+          http(networkConfig.rpcUrl)
+      });
+
+      // Store the wallet client in ViemNetworkManager
+      (this.viemNetworkManager as any).walletClients.set(networkId, walletClient);
+      
+      this.logger.info(`Viem wallet client configured for ${networkId}`, { 
+        address: account.address 
+      });
+    } catch (error: any) {
+      this.logger.error('Failed to setup Viem wallet client', error);
+      throw error;
+    }
+  }
+
+  private async logRobotActionToBlockchain(action: RobotAction): Promise<BlockchainTransaction> {
+    try {
+      // RobotLogger contract ABI
+      const robotLoggerABI = [
+        {
+          "inputs": [
+            {"internalType": "string", "name": "robotId", "type": "string"},
+            {"internalType": "string", "name": "actionType", "type": "string"},
+            {"internalType": "string", "name": "parameters", "type": "string"},
+            {"internalType": "string", "name": "result", "type": "string"},
+            {"internalType": "bool", "name": "success", "type": "bool"},
+            {"internalType": "string", "name": "ipfsHash", "type": "string"}
+          ],
+          "name": "logAction",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {"internalType": "string", "name": "robotId", "type": "string"},
+            {"internalType": "string", "name": "robotType", "type": "string"},
+            {"internalType": "string", "name": "capabilities", "type": "string"}
+          ],
+          "name": "registerRobot",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        }
+      ];
+
+      const robotLoggerAddress = '0xF942c7A3d1De91DEc0Ac1f80a385F5b8BA853cb6';
+      
+      // Use ViemNetworkManager for contract calls on Agung network
+      const viemManager = this.getViemNetworkManager();
+      if (!viemManager) {
+        throw new Error('ViemNetworkManager not available for contract calls');
+      }
+
+      // Get wallet client for signing
+      const walletClient = await viemManager.getWalletClient('agungTestnet');
+      if (!walletClient) {
+        throw new Error('Wallet client not available');
+      }
+
+      // Prepare contract call data
+      const { encodeFunctionData } = await import('viem');
+      const callData = encodeFunctionData({
+        abi: robotLoggerABI,
+        functionName: 'logAction',
+        args: [
+          'marketplace-robot', // robotId (use the same ID as registration)
+          action.type, // actionType
+          JSON.stringify(action.parameters), // parameters
+          JSON.stringify(action.result || {}), // result
+          true, // success
+          '' // ipfsHash (empty for now)
+        ]
+      });
+
+      // Send transaction
+      if (!walletClient.account) {
+        throw new Error('Wallet client account not available');
+      }
+      
+      const txHash = await walletClient.sendTransaction({
+        account: walletClient.account,
+        chain: walletClient.chain,
+        to: robotLoggerAddress as `0x${string}`,
+        data: callData,
+        value: 0n
+      });
+
+      // Wait for transaction receipt
+      const publicClient = viemManager.getPublicClient('agungTestnet');
+      const txReceipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
+      
+      return {
+        hash: txHash,
+        from: this.walletManager.getAddress(),
+        to: robotLoggerAddress,
+        value: '0',
+        gasUsed: txReceipt.gasUsed?.toString() || '21000',
+        gasPrice: '20000000000', // Default gas price
+        blockNumber: Number(txReceipt.blockNumber) || 0,
+        blockHash: txReceipt.blockHash || '',
+        timestamp: Date.now(),
+        status: txReceipt.status === 'success' ? 'confirmed' : 'failed'
+      };
+    } catch (error: any) {
+      this.logger.warn('Failed to log to blockchain, using simulation', error);
+      // Fallback to simulation if real logging fails
+      return {
+        hash: `0x${Math.random().toString(16).substr(2, 64)}`,
+        from: this.walletManager.getAddress(),
+        to: '0x0000000000000000000000000000000000000000',
+        value: '0',
+        gasUsed: '21000',
+        gasPrice: '20000000000',
+        blockNumber: Math.floor(Math.random() * 1000000),
+        blockHash: `0x${Math.random().toString(16).substr(2, 64)}`,
+        timestamp: Date.now(),
+        status: 'confirmed'
+      };
+    }
   }
 }

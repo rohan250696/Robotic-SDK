@@ -1,0 +1,187 @@
+{
+  "robotLogger": [
+    {
+      "timestamp": "2025-09-16T13:45:55.573Z",
+      "type": "robotLogger",
+      "txHash": "0x56d8b7311ca5fab2a52d2aebc5eae2d107ccd7f8c9a623ca597e58f4b466977b",
+      "description": "RobotLogger.registerRobot",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x56d8b7311ca5fab2a52d2aebc5eae2d107ccd7f8c9a623ca597e58f4b466977b"
+    }
+  ],
+  "robotMarketplace": [
+    {
+      "timestamp": "2025-09-16T13:46:21.785Z",
+      "type": "robotMarketplace",
+      "txHash": "0xba4b77d863dd5a2b3a14c3405fabdfdea8f5d7587cff9dbae7b863813df1fb40",
+      "description": "RobotMarketplace.registerRobot",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0xba4b77d863dd5a2b3a14c3405fabdfdea8f5d7587cff9dbae7b863813df1fb40"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:33.527Z",
+      "type": "robotMarketplace",
+      "txHash": "0x641fd7116ac8c5ebe2bafeece45e6ed961350fe44da4e17089738787b8950972",
+      "description": "createService: Movement Service",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x641fd7116ac8c5ebe2bafeece45e6ed961350fe44da4e17089738787b8950972"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:40.082Z",
+      "type": "robotMarketplace",
+      "txHash": "0xf34ffa31430fb6f7820730bac875cb46b6615257b6a85882321b2358917ae865",
+      "description": "createService: Sensor Data Service",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0xf34ffa31430fb6f7820730bac875cb46b6615257b6a85882321b2358917ae865"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:42.743Z",
+      "type": "robotMarketplace",
+      "txHash": "0xa28960f9a7f63d2e1ef9deb64301fc8b6ba01d182672d6f0c6c3d5549f5432de",
+      "description": "createService: Task Execution Service",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0xa28960f9a7f63d2e1ef9deb64301fc8b6ba01d182672d6f0c6c3d5549f5432de"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:49.513Z",
+      "type": "robotMarketplace",
+      "txHash": "0xe33907af98c69f9e6cec603033a4b05db1f641b37703efcf04883eab2a1cfb38",
+      "description": "createService: Monitoring Service",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0xe33907af98c69f9e6cec603033a4b05db1f641b37703efcf04883eab2a1cfb38"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:56.758Z",
+      "type": "robotMarketplace",
+      "txHash": "0x52548e4db53b12ced19e3d975bbabf2e97f32b77b334ec57a2b1f463b1e29a2b",
+      "description": "createService: Custom Service",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x52548e4db53b12ced19e3d975bbabf2e97f32b77b334ec57a2b1f463b1e29a2b"
+    },
+    {
+      "timestamp": "2025-09-16T13:51:03.041Z",
+      "type": "robotMarketplace",
+      "txHash": "0xfbc93bedf00eab14af25457921404f23f9c5688f21b414ec6998a556665e5b29",
+      "description": "listRobotOnMarketplace (backward compatibility)",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0xfbc93bedf00eab14af25457921404f23f9c5688f21b414ec6998a556665e5b29"
+    }
+  ],
+  "robotActions": [
+    {
+      "timestamp": "2025-09-16T13:46:39.462Z",
+      "type": "robotActions",
+      "txHash": "0xfa185c5d5fe8856ba5c19a0d6f53d8b4b1a4026c070a8eddb06635984188eb5c",
+      "description": "RobotAction: Move Forward",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0xfa185c5d5fe8856ba5c19a0d6f53d8b4b1a4026c070a8eddb06635984188eb5c"
+    },
+    {
+      "timestamp": "2025-09-16T13:46:50.497Z",
+      "type": "robotActions",
+      "txHash": "0x1b8e37f123f458e10f27fc35843c87d461a6f55529129f3bdb229af83e345069",
+      "description": "RobotAction: Move Backward",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x1b8e37f123f458e10f27fc35843c87d461a6f55529129f3bdb229af83e345069"
+    },
+    {
+      "timestamp": "2025-09-16T13:48:38.430Z",
+      "type": "robotActions",
+      "txHash": "0x392a48f894e6cc8f00a3e972c8af4935764489298edff67133498a7085aba764",
+      "description": "RobotAction: Rotate Left",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x392a48f894e6cc8f00a3e972c8af4935764489298edff67133498a7085aba764"
+    },
+    {
+      "timestamp": "2025-09-16T13:49:51.441Z",
+      "type": "robotActions",
+      "txHash": "0x0e21a994ac4fa0b69f7af60ea4e421f4964e2eaa3b0d1f44df8f5e30368d303e",
+      "description": "RobotAction: Move to Position",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x0e21a994ac4fa0b69f7af60ea4e421f4964e2eaa3b0d1f44df8f5e30368d303e"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:01.148Z",
+      "type": "robotActions",
+      "txHash": "0x691f11638c4a9f2deacba0db4eddd775efd4bb63f90ff09f6f304281cba4d9b7",
+      "description": "RobotAction: Get Current Position",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x691f11638c4a9f2deacba0db4eddd775efd4bb63f90ff09f6f304281cba4d9b7"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:14.922Z",
+      "type": "robotActions",
+      "txHash": "0xc990ea848fd967df2d7f785ce969ed17d3ba7319163fa30807d01af1509f70f3",
+      "description": "RobotAction: Check Battery Level",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0xc990ea848fd967df2d7f785ce969ed17d3ba7319163fa30807d01af1509f70f3"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:19.096Z",
+      "type": "robotActions",
+      "txHash": "0x004774f3b38b22be8b082f4fad321186505bb087825e866db514917da7568d3c",
+      "description": "RobotAction: Get Temperature",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x004774f3b38b22be8b082f4fad321186505bb087825e866db514917da7568d3c"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:26.200Z",
+      "type": "robotActions",
+      "txHash": "0x3977ec16c0c99fdb88f56301627c40cd62a599d370380fdddf1d87518af67032",
+      "description": "RobotAction: Emergency Stop",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x3977ec16c0c99fdb88f56301627c40cd62a599d370380fdddf1d87518af67032"
+    }
+  ],
+  "sensorData": [
+    {
+      "timestamp": "2025-09-16T13:50:26.209Z",
+      "type": "sensorData",
+      "txHash": "0x203b79951ffac",
+      "description": "SensorData: Camera Image (simulated)",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x203b79951ffac"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:26.210Z",
+      "type": "sensorData",
+      "txHash": "0x5f59a236db215",
+      "description": "SensorData: Laser Scan (simulated)",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x5f59a236db215"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:26.210Z",
+      "type": "sensorData",
+      "txHash": "0x4a7652725a7a3",
+      "description": "SensorData: Position Data (simulated)",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x4a7652725a7a3"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:26.212Z",
+      "type": "sensorData",
+      "txHash": "0x2989351fa62a8",
+      "description": "SensorData: Battery Level (simulated)",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0x2989351fa62a8"
+    },
+    {
+      "timestamp": "2025-09-16T13:50:26.212Z",
+      "type": "sensorData",
+      "txHash": "0xf90fbdcbe3c7b",
+      "description": "SensorData: Temperature (simulated)",
+      "success": true,
+      "explorerUrl": "https://agung-testnet.subscan.io/extrinsic/0xf90fbdcbe3c7b"
+    }
+  ],
+  "summary": {
+    "totalTransactions": 21,
+    "successfulTransactions": 21,
+    "failedTransactions": 0,
+    "startTime": "2025-09-16T13:45:34.430Z",
+    "endTime": "2025-09-16T13:51:04.037Z",
+    "walletAddress": "0xAdcCb6A49A8875A30306a321230538Ed708b660B",
+    "robotId": "agung-test-robot-1758030340225"
+  }
+}

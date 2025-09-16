@@ -5,6 +5,10 @@ pragma solidity ^0.8.19;
  * RobotLogger - A smart contract for logging robot actions on-chain
  * This contract provides a decentralized way to record robot activities
  */
+
+ // agung -> 0xF942c7A3d1De91DEc0Ac1f80a385F5b8BA853cb6
+
+
 contract RobotLogger {
     struct RobotAction {
         string robotId;
